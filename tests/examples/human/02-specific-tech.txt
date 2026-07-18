@@ -1,0 +1,10 @@
+# Human example — specific technical opinion
+
+Hot take from yesterday's incident review:
+
+Retries without jitter made the outage worse. Our client library stampeded
+the auth service every 2 seconds on the dot.
+
+If you're adding retries this quarter, please read the Exponential Backoff
+and Jitter post from the AWS builders library first. Happy to pair on the
+config if useful — ping me on Slack.

@@ -1,0 +1,12 @@
+# Borderline example — advice with some AI-adjacent phrasing
+
+A few things I wish I knew earlier about code review:
+
+First, speed matters less than clarity.
+Second, nitpicks belong in a separate pass.
+Third, ask questions before suggesting rewrites.
+
+It's not about being nice — it's about being useful.
+That being said, tone still matters when the diff is huge.
+
+Curious what review norms your team uses.

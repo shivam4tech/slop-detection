@@ -1,0 +1,9 @@
+# Human example — short job note
+
+Leaving Acme next Friday after 4 years.
+
+Grateful to the payments team (especially Dana and Omar) for putting up
+with my endless questions about settlement files.
+
+Next up: a smaller company working on developer tools. Still figuring out
+the exact start date. More soon.

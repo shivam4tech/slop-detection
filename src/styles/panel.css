@@ -1,0 +1,121 @@
+/**
+ * Floating detail panel — subtle, non-intrusive overlay inside a post.
+ */
+
+.slop-panel {
+  position: absolute;
+  top: 40px;
+  right: 8px;
+  z-index: 1000000;
+  width: min(320px, calc(100% - 16px));
+  max-height: 360px;
+  overflow: auto;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  background: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  font-family: -apple-system, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  font-size: 13px;
+  color: #191919;
+  line-height: 1.4;
+}
+
+.slop-panel__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.slop-panel__title {
+  font-weight: 650;
+  font-size: 14px;
+}
+
+.slop-panel__close {
+  border: none;
+  background: transparent;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  color: inherit;
+  opacity: 0.6;
+  padding: 0 4px;
+}
+
+.slop-panel__close:hover {
+  opacity: 1;
+}
+
+.slop-panel__stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.slop-panel__stat-label {
+  display: block;
+  font-size: 11px;
+  opacity: 0.65;
+}
+
+.slop-panel__stat-value {
+  display: block;
+  font-weight: 700;
+  font-size: 16px;
+}
+
+.slop-panel__band {
+  font-weight: 600;
+  margin: 0 0 6px;
+}
+
+.slop-panel__explanation {
+  margin: 0 0 10px;
+  opacity: 0.85;
+  font-size: 12px;
+}
+
+.slop-panel__section h4 {
+  margin: 0 0 4px;
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  opacity: 0.7;
+}
+
+.slop-panel__section ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+}
+
+.slop-panel__section li {
+  margin-bottom: 2px;
+}
+
+.slop-panel__muted {
+  opacity: 0.55;
+  font-weight: 400;
+}
+
+@media (prefers-color-scheme: dark) {
+  .slop-panel {
+    background: #1b1f23;
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #e8e8e8;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  }
+}
+
+html.slop-theme-dark .slop-panel {
+  background: #1b1f23;
+  border-color: rgba(255, 255, 255, 0.12);
+  color: #e8e8e8;
+}
+
+html.slop-theme-light .slop-panel {
+  background: #ffffff;
+  color: #191919;
+}

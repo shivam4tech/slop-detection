@@ -1,0 +1,10 @@
+# Borderline example — real announcement with light buzzwords
+
+Excited to share that our team shipped the new onboarding flow today.
+
+It should streamline the first-week experience for customers who were
+getting stuck on SSO. Early data looks good — activation is up ~12% in
+the pilot cohort.
+
+Thanks to Maya, Chris, and the support crew who dogfood'd every build.
+More details on the eng blog tomorrow.

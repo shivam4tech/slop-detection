@@ -1,0 +1,68 @@
+/**
+ * Debounced feed observer.
+ *
+ * Design decision: we do NOT continuously observe every mutation.
+ * We watch a high-level feed root for childList changes only, debounce
+ * heavily, then scan newly inserted posts. This keeps LinkedIn scrolling smooth.
+ *
+ * TODO(v2): IntersectionObserver-based lazy scan for offscreen posts.
+ */
+
+import { debounce } from '../utils/debounce';
+import { findFeedRoots } from './dom';
+import { debugLog } from '../utils/debug';
+
+/** Debounce window for DOM mutation batches (ms). */
+const MUTATION_DEBOUNCE_MS = 400;
+
+/**
+ * Starts a lightweight MutationObserver on LinkedIn feed containers.
+ *
+ * @param onPossiblyNewContent - Callback when new nodes may contain posts
+ * @returns Disconnect function
+ */
+export function startFeedObserver(onPossiblyNewContent: () => void): () => void {
+  const debounced = debounce(onPossiblyNewContent, MUTATION_DEBOUNCE_MS);
+
+  const observer = new MutationObserver((mutations) => {
+    let added = 0;
+    for (const mutation of mutations) {
+      if (mutation.type === 'childList') {
+        added += mutation.addedNodes.length;
+      }
+    }
+    if (added > 0) {
+      debugLog('observer fired', { mutations: mutations.length, addedNodes: added });
+      debounced();
+    }
+  });
+
+  const roots = findFeedRoots();
+  for (const root of roots) {
+    observer.observe(root, { childList: true, subtree: true });
+  }
+  debugLog('observer attached', {
+    roots: roots.map((r) => ({
+      tag: r.tagName.toLowerCase(),
+      id: r.id || null,
+      testId: r.getAttribute('data-testid'),
+      className: (r.getAttribute('class') || '').slice(0, 60),
+    })),
+  });
+
+  // LinkedIn is an SPA — reattach if the main shell remounts.
+  const shellObserver = new MutationObserver(() => {
+    const nextRoots = findFeedRoots();
+    for (const root of nextRoots) {
+      observer.observe(root, { childList: true, subtree: true });
+    }
+    debugLog('observer reattached after shell mutation', { rootCount: nextRoots.length });
+  });
+  shellObserver.observe(document.body, { childList: true, subtree: false });
+
+  return () => {
+    observer.disconnect();
+    shellObserver.disconnect();
+    debugLog('observer disconnected');
+  };
+}

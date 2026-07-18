@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LinkedIn AI Slop Detector</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="popup">
+      <header class="popup__header">
+        <h1>LinkedIn AI Slop Detector</h1>
+        <p class="popup__version">v<span id="version">1.0.0</span></p>
+      </header>
+
+      <label class="popup__toggle">
+        <span>Enable detector</span>
+        <input type="checkbox" id="enable-toggle" checked />
+      </label>
+
+      <div class="popup__actions">
+        <button type="button" id="rescan-btn" class="btn btn--primary">Rescan current page</button>
+        <button type="button" id="settings-btn" class="btn">Open settings</button>
+      </div>
+
+      <footer class="popup__footer">
+        <a
+          id="github-link"
+          href="https://github.com/your-org/linkedin-ai-slop-detector"
+          target="_blank"
+          rel="noopener noreferrer"
+          >GitHub</a
+        >
+        <button type="button" id="about-btn" class="linkish">About</button>
+      </footer>
+
+      <p id="status" class="popup__status" hidden></p>
+      <aside id="about" class="popup__about" hidden>
+        <p>
+          Detects common AI writing patterns on LinkedIn using local regex rules. No cloud APIs, no
+          telemetry, no ML.
+        </p>
+        <p>MIT License · Author placeholder</p>
+      </aside>
+    </main>
+    <script type="module" src="./index.ts"></script>
+  </body>
+</html>

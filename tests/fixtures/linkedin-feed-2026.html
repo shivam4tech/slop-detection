@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>LinkedIn Feed Fixture 2026</title>
+  </head>
+  <body>
+    <main data-testid="mainFeed">
+      <!-- Modern 2026-style post shell -->
+      <div
+        data-view-name="feed-full-update"
+        componentkey="expandedABC123FeedType_MAIN_FEED_RELEVANCE"
+        style="position: relative; min-height: 120px; border: 1px solid #ccc; margin: 12px; padding: 16px"
+      >
+        <div data-view-name="feed-commentary">
+          <div data-testid="expandable-text-box">
+            Here's the thing. In today's digital world, whether you're a founder or not, one thing is
+            clear: authenticity is a game changer. Let's dive in and unlock your potential. Elevate
+            your mindset. Save this post. ✨✨ 🚀🚀
+          </div>
+        </div>
+      </div>
+
+      <!-- data-id variant (outer wrapper without data-urn) -->
+      <div
+        data-id="urn:li:activity:9876543210"
+        style="position: relative; min-height: 120px; border: 1px solid #ccc; margin: 12px; padding: 16px"
+      >
+        <div class="update-components-text">
+          Just shipped the billing fix with Priya. We found the race condition on Tuesday and patched
+          it Wednesday. Coffee's on me if you reviewed the PR.
+        </div>
+      </div>
+
+      <!-- Legacy class wrapper still seen on some surfaces -->
+      <div
+        class="feed-shared-update-v2"
+        data-urn="urn:li:activity:111222333"
+        style="position: relative; min-height: 120px; border: 1px solid #ccc; margin: 12px; padding: 16px"
+      >
+        <div class="feed-shared-update-v2__description">
+          Excited to announce our new onboarding flow. It should streamline SSO for customers stuck
+          in the first week. Thanks to Maya and Chris.
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

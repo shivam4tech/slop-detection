@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Settings · LinkedIn AI Slop Detector</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="options">
+      <header class="options__header">
+        <h1>LinkedIn AI Slop Detector</h1>
+        <p>Settings · v1.0.0</p>
+      </header>
+
+      <section class="card">
+        <h2>General</h2>
+        <label class="row">
+          <span>Enable detector</span>
+          <input type="checkbox" id="detector-enabled" checked />
+        </label>
+        <label class="row">
+          <span>Score threshold <strong id="threshold-value">50</strong></span>
+          <input type="range" id="score-threshold" min="0" max="100" value="50" />
+        </label>
+        <p class="hint">
+          Threshold is informational for V1 (badge colors still follow fixed bands). Used as a
+          preference for future filtering.
+        </p>
+        <label class="row">
+          <span>Theme</span>
+          <select id="theme">
+            <option value="auto">Auto</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+          </select>
+        </label>
+      </section>
+
+      <section class="card">
+        <h2>Rules <span id="rule-count" class="muted"></span></h2>
+        <p class="hint">Enable or disable individual detection rules.</p>
+        <div id="rules-list" class="rules-list"></div>
+      </section>
+
+      <section class="card">
+        <h2>Import / Export</h2>
+        <p class="hint">Coming in Version 2.0 — custom and community rule packs.</p>
+        <div class="row gap">
+          <button type="button" class="btn" id="import-btn" disabled title="Coming in v2.0">
+            Import rules (soon)
+          </button>
+          <button type="button" class="btn" id="export-btn" disabled title="Coming in v2.0">
+            Export rules (soon)
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Future AI integration</h2>
+        <p class="hint">
+          Optional on-device or API-based scoring may be added in v2.0. V1 stays fully local and
+          regex-only.
+        </p>
+        <label class="row muted-row">
+          <span>Enable AI model scoring (placeholder)</span>
+          <input type="checkbox" disabled />
+        </label>
+      </section>
+
+      <section class="card actions">
+        <button type="button" class="btn btn--danger" id="reset-btn">Reset defaults</button>
+        <button type="button" class="btn btn--primary" id="save-btn">Save settings</button>
+        <p id="save-status" class="hint" hidden></p>
+      </section>
+    </main>
+    <script type="module" src="./index.ts"></script>
+  </body>
+</html>

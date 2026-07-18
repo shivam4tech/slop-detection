@@ -1,0 +1,9 @@
+# Human example — casual personal update
+
+Just wrapped a long week shipping the billing fix with Priya.
+
+We found the race condition in staging on Tuesday, patched it Wednesday,
+and spent Thursday writing the postmortem so it doesn't bite us again.
+
+Not glamorous, but the on-call rotation will be quieter next month.
+Coffee's on me if you're on the team that reviewed the PR.
