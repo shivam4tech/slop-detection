@@ -9,6 +9,7 @@
  */
 
 import type { ExtensionSettings, RuleOverrideMap } from '../types';
+import { browserAPI } from '../utils/browser';
 
 /** Current settings schema version — bump when migrating fields. */
 export const SETTINGS_VERSION = 1;
@@ -183,8 +184,8 @@ async function storageSet(key: string, value: unknown): Promise<void> {
  * @returns Storage area
  */
 function getStorageArea(): chrome.storage.StorageArea {
-  if (chrome.storage.sync) {
-    return chrome.storage.sync;
+  if (browserAPI.storage.sync) {
+    return browserAPI.storage.sync;
   }
-  return chrome.storage.local;
+  return browserAPI.storage.local;
 }

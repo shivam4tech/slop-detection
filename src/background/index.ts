@@ -9,16 +9,21 @@
 
 import type { ExtensionMessage } from '../types';
 import { loadSettings, updateSettings } from '../core/storage';
+import { browserAPI } from '../utils/browser';
 
-chrome.runtime.onInstalled.addListener(() => {
-  // Ensure defaults exist on first install.
+browserAPI.runtime.onInstalled.addListener(() => {
   void loadSettings();
 });
 
-chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendResponse) => {
-  void handleMessage(message).then(sendResponse);
-  return true;
-});
+browserAPI.runtime.onMessage.addListener(
+  (message: ExtensionMessage, _sender, sendResponse) => {
+    handleMessage(message).then(sendResponse).catch(() => {
+      // Port closed before response could be delivered — expected during
+      // service-worker restart, tab navigation, or extension update.
+    });
+    return true;
+  },
+);
 
 /**
  * Routes extension-wide messages.
@@ -62,16 +67,22 @@ async function handleMessage(
  * @param message - Message to broadcast
  */
 async function broadcastToLinkedInTabs(message: ExtensionMessage): Promise<void> {
-  const tabs = await chrome.tabs.query({ url: 'https://www.linkedin.com/*' });
+  let tabs: chrome.tabs.Tab[];
+  try {
+    tabs = await browserAPI.tabs.query({ url: 'https://www.linkedin.com/*' });
+  } catch {
+    return;
+  }
   await Promise.all(
     tabs.map(async (tab) => {
       if (tab.id === undefined) {
         return;
       }
       try {
-        await chrome.tabs.sendMessage(tab.id, message);
+        await browserAPI.tabs.sendMessage(tab.id, message);
       } catch {
-        // Tab may not have the content script yet — ignore.
+        // Expected when content script is not yet loaded in the tab,
+        // or the extension context was invalidated (update / restart).
       }
     }),
   );

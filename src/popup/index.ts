@@ -4,6 +4,7 @@
 
 import type { ExtensionMessage, ExtensionSettings } from '../types';
 import { loadSettings, updateSettings } from '../core/storage';
+import { browserAPI } from '../utils/browser';
 
 const enableToggle = document.getElementById('enable-toggle') as HTMLInputElement;
 const rescanBtn = document.getElementById('rescan-btn') as HTMLButtonElement;
@@ -13,7 +14,7 @@ const about = document.getElementById('about') as HTMLElement;
 const status = document.getElementById('status') as HTMLElement;
 const versionEl = document.getElementById('version') as HTMLElement;
 
-versionEl.textContent = chrome.runtime.getManifest().version;
+versionEl.textContent = browserAPI.runtime.getManifest().version;
 
 /**
  * Initializes popup state from storage.
@@ -31,7 +32,7 @@ async function init(): Promise<void> {
   });
 
   settingsBtn.addEventListener('click', () => {
-    chrome.runtime.openOptionsPage();
+    browserAPI.runtime.openOptionsPage();
   });
 
   aboutBtn.addEventListener('click', () => {
@@ -55,11 +56,17 @@ async function onToggle(enabled: boolean): Promise<void> {
  */
 async function onRescan(): Promise<void> {
   await sendRuntime({ type: 'RESCAN_PAGE' });
-  // Also try the active tab directly for snappier feedback.
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  let tabs: chrome.tabs.Tab[];
+  try {
+    tabs = await browserAPI.tabs.query({ active: true, currentWindow: true });
+  } catch {
+    showStatus('Could not query tabs.');
+    return;
+  }
+  const tab = tabs[0];
   if (tab?.id !== undefined && tab.url?.includes('linkedin.com')) {
     try {
-      const response = (await chrome.tabs.sendMessage(tab.id, {
+      const response = (await browserAPI.tabs.sendMessage(tab.id, {
         type: 'RESCAN_PAGE',
       } satisfies ExtensionMessage)) as { ok?: boolean; scanned?: number } | undefined;
       if (response?.ok) {
@@ -67,11 +74,10 @@ async function onRescan(): Promise<void> {
       } else {
         showStatus('Rescan requested.');
       }
-      return;
     } catch {
       showStatus('Content script not reachable — reload the LinkedIn tab.');
-      return;
     }
+    return;
   }
   showStatus('Open a LinkedIn tab to rescan.');
 }
@@ -83,7 +89,7 @@ async function onRescan(): Promise<void> {
  */
 async function sendRuntime(message: ExtensionMessage): Promise<void> {
   try {
-    await chrome.runtime.sendMessage(message);
+    await browserAPI.runtime.sendMessage(message);
   } catch {
     // Background may be waking up — ignore transient errors.
   }

@@ -19,6 +19,7 @@ import { startFeedObserver } from './observer';
 import { rescanFeed, scanFeed } from './scanner';
 import { clearScanMarkers } from './dom';
 import { debugLog, debugWarn, installGetUrlProbe } from '../utils/debug';
+import { browserAPI } from '../utils/browser';
 
 debugLog('Content script loaded');
 installGetUrlProbe();
@@ -70,16 +71,22 @@ async function init(): Promise<void> {
       debugLog('detector disabled — not scanning');
     }
 
-    chrome.runtime.onMessage.addListener((message: ExtensionMessage, _sender, sendResponse) => {
-      debugLog('message received', message.type);
-      void handleMessage(message).then((response) => {
-        debugLog('message response', response);
-        sendResponse(response);
-      });
-      return true;
-    });
+    browserAPI.runtime.onMessage.addListener(
+      (message: ExtensionMessage, _sender, sendResponse) => {
+        debugLog('message received', message.type);
+        handleMessage(message)
+          .then((response) => {
+            debugLog('message response', response);
+            sendResponse(response);
+          })
+          .catch(() => {
+            // Port closed — expected during navigation or restart.
+          });
+        return true;
+      },
+    );
 
-    chrome.storage.onChanged.addListener((changes, area) => {
+    browserAPI.storage.onChanged.addListener((changes, area) => {
       if (area !== 'sync' && area !== 'local') {
         return;
       }

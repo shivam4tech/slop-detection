@@ -14,6 +14,7 @@ import {
 } from '../core/storage';
 import { allRules, getRuleCount } from '../rules';
 import { isRuleEnabled } from '../core/detector';
+import { browserAPI } from '../utils/browser';
 
 const detectorEnabled = document.getElementById('detector-enabled') as HTMLInputElement;
 const scoreThreshold = document.getElementById('score-threshold') as HTMLInputElement;
@@ -132,7 +133,7 @@ async function notifyUpdated(settings: ExtensionSettings): Promise<void> {
     payload: { settings },
   };
   try {
-    await chrome.runtime.sendMessage(message);
+    await browserAPI.runtime.sendMessage(message);
   } catch {
     // Ignore if background is unavailable.
   }

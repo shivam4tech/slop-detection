@@ -49,4 +49,10 @@ export default defineManifest({
   ],
   permissions: ['storage', 'activeTab'],
   host_permissions: ['https://www.linkedin.com/*', 'https://linkedin.com/*'],
+  browser_specific_settings: {
+    gecko: {
+      id: '{4a2f8e1c-3d5b-4e7f-9c0d-1b2a3c4d5e6f}',
+      strict_min_version: '120.0',
+    },
+  },
 });
