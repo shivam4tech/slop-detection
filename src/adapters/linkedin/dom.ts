@@ -41,8 +41,6 @@ export const POST_SELECTORS = [
   'div[data-urn*="ugcPost"]',
   'div.feed-shared-update-v2',
   'div.occludable-update',
-  '[role="article"]',
-  '[role="listitem"][componentkey]',
 ] as const;
 
 /** Combined selector string for closest()/querySelectorAll. */
@@ -64,7 +62,7 @@ export const TEXT_SELECTORS = [
   'div.feed-shared-update-v2__description-wrapper',
 ] as const;
 
-/** Feed roots used by the MutationObserver (specific → broad). */
+/** Feed roots used by the MutationObserver. */
 export const FEED_ROOT_SELECTORS = [
   '[data-testid="mainFeed"]',
   'main.scaffold-layout__main',
@@ -73,6 +71,9 @@ export const FEED_ROOT_SELECTORS = [
   '.scaffold-finite-scroll__content',
   '.feed-shared-update-list',
   'div.scaffold-finite-scroll',
+  '.scaffold-layout__main',
+  '[data-view-name="profile-activity"]',
+  '[data-view-name="organization-activity"]',
 ] as const;
 
 /**

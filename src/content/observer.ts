@@ -57,12 +57,16 @@ export function startFeedObserver(
   });
 
   // LinkedIn is an SPA — reattach if the main shell remounts.
+  // Also trigger a scan: content may already be present in the new roots
+  // (profile activity, company posts, etc.) and the main observer only
+  // fires on *future* mutations.
   const shellObserver = new MutationObserver(() => {
     const nextRoots = findFeedRoots();
     for (const root of nextRoots) {
       observer.observe(root, { childList: true, subtree: true });
     }
     debugLog('observer reattached after shell mutation', { rootCount: nextRoots.length });
+    debounced();
   });
   shellObserver.observe(document.body, { childList: true, subtree: false });
 

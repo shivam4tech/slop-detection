@@ -9,10 +9,12 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:firefox": "VITE_TARGET=firefox tsc --noEmit && vite build && node scripts/patch-firefox-manifest.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
-    "package": "npm run build && cd dist && zip -r ../linkedin-ai-slop-detector-v1.0.0.zip .",
+    "package": "npm run build && cd dist && zip -r ../linkedin-ai-slop-detector-v$npm_package_version.zip .",
+    "package:firefox": "npm run build:firefox && cd dist && zip -r ../linkedin-ai-slop-detector-firefox-v$npm_package_version.zip .",
     "smoke": "npm run smoke:dom && npm run smoke:chrome",
     "smoke:dom": "tsx scripts/smoke-dom.ts",
     "smoke:chrome": "tsx scripts/smoke-chrome.ts"
