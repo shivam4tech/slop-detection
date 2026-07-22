@@ -1,17 +1,13 @@
 /**
  * Scan orchestration — ties detector, DOM, and UI together.
+ *
+ * Platform-agnostic: the PlatformAdapter is injected so this module
+ * has no direct dependency on any specific platform.
  */
 
-import type { ExtensionSettings } from '../types';
+import type { ExtensionSettings, PlatformAdapter } from '../types';
 import { detect } from '../core/detector';
 import { allRules } from '../rules';
-import {
-  clearScanMarkers,
-  extractPostText,
-  findUnscannedPosts,
-  getPostId,
-  markScanned,
-} from '../adapters/linkedin/dom';
 import { renderBadge, renderTestBadge } from './ui';
 import { DEBUG, debugLog, debugTime } from '../utils/debug';
 
@@ -22,9 +18,10 @@ const MIN_SCAN_LENGTH = 40;
  * Scans all unscanned posts currently in the DOM.
  *
  * @param settings - Current extension settings
+ * @param adapter - Platform adapter for DOM operations
  * @returns Number of posts newly scored
  */
-export function scanFeed(settings: ExtensionSettings): number {
+export function scanFeed(settings: ExtensionSettings, adapter: PlatformAdapter): number {
   const endTimer = debugTime('scanFeed');
 
   if (!settings.detectorEnabled) {
@@ -33,14 +30,14 @@ export function scanFeed(settings: ExtensionSettings): number {
     return 0;
   }
 
-  const posts = findUnscannedPosts();
+  const posts = adapter.findUnscannedPosts();
   debugLog('scanFeed start', { candidates: posts.length });
 
   let scanned = 0;
   let skippedShort = 0;
 
   for (const post of posts) {
-    const postId = getPostId(post);
+    const postId = adapter.getPostId(post);
     debugLog('Post found', { postId, tag: post.tagName });
 
     // Prove rendering works before scoring (DEBUG only).
@@ -48,8 +45,8 @@ export function scanFeed(settings: ExtensionSettings): number {
       renderTestBadge(post);
     }
 
-    const text = extractPostText(post);
-    markScanned(post, postId);
+    const text = adapter.extractPostText(post);
+    adapter.markScanned(post, postId);
 
     if (text.trim().length < MIN_SCAN_LENGTH) {
       skippedShort += 1;
@@ -84,10 +81,11 @@ export function scanFeed(settings: ExtensionSettings): number {
  * Clears badges and rescan markers, then scans again.
  *
  * @param settings - Current settings
+ * @param adapter - Platform adapter for DOM operations
  * @returns Number of posts scored
  */
-export function rescanFeed(settings: ExtensionSettings): number {
+export function rescanFeed(settings: ExtensionSettings, adapter: PlatformAdapter): number {
   debugLog('rescanFeed');
-  clearScanMarkers();
-  return scanFeed(settings);
+  adapter.clearScanMarkers();
+  return scanFeed(settings, adapter);
 }

@@ -21,3 +21,5 @@ export type {
   MessageType,
   ExtensionMessage,
 } from './settings';
+
+export type { PlatformAdapter } from './adapter';

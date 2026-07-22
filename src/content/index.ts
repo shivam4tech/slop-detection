@@ -17,7 +17,7 @@ import type { ExtensionMessage, ExtensionSettings } from '../types';
 import { loadSettings } from '../core/storage';
 import { startFeedObserver } from './observer';
 import { rescanFeed, scanFeed } from './scanner';
-import { clearScanMarkers } from '../adapters/linkedin/dom';
+import { linkedinAdapter } from '../adapters/linkedin/adapter';
 import { debugLog, debugWarn, installGetUrlProbe } from '../utils/debug';
 import { browserAPI } from '../core/browser';
 
@@ -59,14 +59,17 @@ async function init(): Promise<void> {
     applyTheme(settings);
 
     if (settings.detectorEnabled) {
-      const first = scanFeed(settings);
+      const first = scanFeed(settings, linkedinAdapter);
       debugLog('initial scan result', { scanned: first });
       scheduleRetryScans();
-      stopObserver = startFeedObserver(() => {
-        if (settings?.detectorEnabled) {
-          scanFeed(settings);
-        }
-      });
+      stopObserver = startFeedObserver(
+        () => {
+          if (settings?.detectorEnabled) {
+            scanFeed(settings, linkedinAdapter);
+          }
+        },
+        linkedinAdapter.findFeedRoots,
+      );
     } else {
       debugLog('detector disabled — not scanning');
     }
@@ -112,7 +115,7 @@ function scheduleRetryScans(): void {
         return;
       }
       debugLog('retry scan', { afterMs: ms });
-      scanFeed(settings);
+      scanFeed(settings, linkedinAdapter);
     }, ms);
     retryTimeouts.push(id);
   }
@@ -140,7 +143,7 @@ async function handleMessage(
   switch (message.type) {
     case 'RESCAN_PAGE': {
       const current = settings ?? (await loadSettings());
-      const scanned = rescanFeed(current);
+      const scanned = rescanFeed(current, linkedinAdapter);
       return { ok: true, scanned };
     }
     case 'SETTINGS_UPDATED': {
@@ -192,22 +195,25 @@ async function applySettings(next: ExtensionSettings): Promise<void> {
     clearRetryScans();
     stopObserver?.();
     stopObserver = null;
-    clearScanMarkers();
+    linkedinAdapter.clearScanMarkers();
     return;
   }
 
   if (!wasEnabled) {
-    scanFeed(next);
+    scanFeed(next, linkedinAdapter);
     scheduleRetryScans();
     stopObserver?.();
-    stopObserver = startFeedObserver(() => {
-      if (settings?.detectorEnabled) {
-        scanFeed(settings);
-      }
-    });
+    stopObserver = startFeedObserver(
+      () => {
+        if (settings?.detectorEnabled) {
+          scanFeed(settings, linkedinAdapter);
+        }
+      },
+      linkedinAdapter.findFeedRoots,
+    );
   } else {
     // Rule/threshold changes: rescan so badges stay accurate.
-    rescanFeed(next);
+    rescanFeed(next, linkedinAdapter);
   }
 }
 
