@@ -9,7 +9,7 @@
  */
 
 import type { ExtensionSettings, RuleOverrideMap } from '../types';
-import { browserAPI } from '../utils/browser';
+import { browserAPI } from './browser';
 
 /** Current settings schema version — bump when migrating fields. */
 export const SETTINGS_VERSION = 1;

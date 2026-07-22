@@ -4,7 +4,7 @@
 
 import type { ExtensionMessage, ExtensionSettings } from '../types';
 import { loadSettings, updateSettings } from '../core/storage';
-import { browserAPI } from '../utils/browser';
+import { browserAPI } from '../core/browser';
 
 const enableToggle = document.getElementById('enable-toggle') as HTMLInputElement;
 const rescanBtn = document.getElementById('rescan-btn') as HTMLButtonElement;

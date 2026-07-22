@@ -14,7 +14,7 @@ import type { ExtensionMessage, ExtensionSettings } from '../types';
 import { loadSettings } from '../core/storage';
 import { startFeedObserver } from './observer';
 import { rescanFeed, scanFeed } from './scanner';
-import { clearScanMarkers } from './dom';
+import { clearScanMarkers } from '../adapters/linkedin/dom';
 
 let settings: ExtensionSettings | null = null;
 let stopObserver: (() => void) | null = null;

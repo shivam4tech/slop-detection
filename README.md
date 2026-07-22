@@ -58,7 +58,7 @@ Load the generated `linkedin-ai-slop-detector-v1.0.0.zip` contents (unzipped) vi
 
 ```bash
 npm install
-npm run dev      # Vite + CRXJS HMR
+npm run dev      # Vite + CRXJS HMR (Chrome)
 npm run build    # typecheck + production build → dist/
 npm run lint
 npm run format
@@ -88,32 +88,101 @@ Open LinkedIn while `npm run dev` is running; the extension reloads as you edit.
                                          │
                          ┌───────────────┼───────────────┐
                          ▼               ▼               ▼
-                   DOM extract     Rule engine      Badge / panel
-                   (content/)      (core/ + rules/)   (content/ui)
+              DOM extract (adapter)  Rule engine    Badge / panel
+              (adapters/linkedin/)  (core/ + rules/) (content/ui)
 ```
 
 **Design decisions**
 
 - Detection logic lives in `core/` + `rules/` — never hardcoded in the content script.
+- Platform-specific DOM code lives in `adapters/` — the core engine is platform-agnostic.
 - Rules are data (`DetectionRule`) so v2 can add user rules and community packs without rewriting the scanner.
 - The feed observer is debounced and childList-focused to avoid jank while scrolling.
 
 ## Folder structure
 
 ```
+docs/             Project documentation (read these first)
+ 01_PROJECT_VISION.md
+ 02_ARCHITECTURE.md
+ 03_ENGINEERING_GUIDELINES.md
+ 04_PRODUCT_ROADMAP.md
+ 05_AI_AGENT_CONTEXT.md
+ 06_CONTRIBUTING.md
+ 07_RULE_DESIGN_GUIDE.md
 src/
+  adapters/
+    linkedin/     LinkedIn DOM selectors and text extraction
   background/     Service worker / message hub
-  content/        LinkedIn DOM scan, observer, badge UI
+  content/        Content script: observer, scanner, UI
+  core/
+    browser/      Browser API compatibility shim
+    detector.ts   Platform-independent detection pipeline
+    scorer.ts     Score aggregation and banding
+    storage.ts    Settings persistence (chrome.storage)
+  rules/          Isolated detection rules (~160, 8 categories)
   popup/          Extension popup
   options/        Settings page
-  core/           Detector, scorer, storage
-  rules/          Isolated detection rules (~160)
-  types/          Shared TypeScript types
-  utils/          Debounce, text helpers, confidence
-  styles/         Injected badge/panel CSS
+  types/          Shared TypeScript interfaces
+  utils/          Debounce, text helpers, confidence, debug
+  styles/         Injected badge and panel CSS
+manifests/
+  shared.ts       Shared manifest V3 configuration
+  chrome.ts       Chrome-specific manifest
+  firefox.ts      Firefox-specific manifest (overrides)
 public/icons/     Extension icons
-tests/examples/   Human / AI / borderline sample posts
+tests/
+  fixtures/       LinkedIn HTML fixture for DOM smoke tests
+  examples/       Human / AI / borderline sample posts
+scripts/          Smoke tests and diagnostic tools
+manifest.config.ts  Manifest entry point (re-exports manifests/chrome.ts)
 ```
+
+## Browser Architecture
+
+Browser API access is abstracted through `src/core/browser/index.ts`, which
+provides a compatibility shim that prefers Firefox's `browser` API and falls
+back to Chrome's `chrome` API. All extension code imports from this module
+rather than referencing `chrome` directly.
+
+| Area | Path | Purpose |
+|------|------|---------|
+| Compat shim | `src/core/browser/index.ts` | Unified `browserAPI` export |
+| Storage | `src/core/storage.ts` | Settings persistence via chrome.storage |
+| Background | `src/background/index.ts` | Message routing between pages and tabs |
+| Content | `src/content/index.ts` | Lifeycle, message handlers, settings sync |
+
+Manifest definitions live in `manifests/` for multi-browser builds:
+- `manifests/shared.ts` — common manifest fields
+- `manifests/chrome.ts` — Chrome build
+- `manifests/firefox.ts` — Firefox build (adds `browser_specific_settings`)
+
+## Adapter Architecture
+
+The detector engine (`core/` + `rules/`) is platform-independent.
+Platform-specific DOM interaction is isolated behind an adapter pattern:
+
+```
+src/adapters/linkedin/dom.ts   # LinkedIn selectors, text extraction, post IDs
+src/adapters/linkedin/...      # Future: LinkedIn-specific observer helpers
+```
+
+The content script (`src/content/`) imports from the active adapter.
+To add a new platform, create a new adapter directory and wire it into
+a platform-aware entry point (planned for V1.5+).
+
+| Concern | Location |
+|---------|----------|
+| Post container selectors | `src/adapters/<platform>/dom.ts` |
+| Text extraction | `src/adapters/<platform>/dom.ts` |
+| Feed root detection | `src/adapters/<platform>/dom.ts` |
+| Scan markers | `src/adapters/<platform>/dom.ts` |
+| Detection (platform-free) | `src/core/detector.ts` |
+| Scoring (platform-free) | `src/core/scorer.ts` |
+| Rules (platform-free) | `src/rules/` |
+| Badge/panel UI | `src/content/ui.ts` |
+| Observer | `src/content/observer.ts` |
+| Scan orchestration | `src/content/scanner.ts` |
 
 ## Scoring
 

@@ -14,7 +14,7 @@ import {
 } from '../core/storage';
 import { allRules, getRuleCount } from '../rules';
 import { isRuleEnabled } from '../core/detector';
-import { browserAPI } from '../utils/browser';
+import { browserAPI } from '../core/browser';
 
 const detectorEnabled = document.getElementById('detector-enabled') as HTMLInputElement;
 const scoreThreshold = document.getElementById('score-threshold') as HTMLInputElement;

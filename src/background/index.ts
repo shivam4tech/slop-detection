@@ -9,7 +9,7 @@
 
 import type { ExtensionMessage } from '../types';
 import { loadSettings, updateSettings } from '../core/storage';
-import { browserAPI } from '../utils/browser';
+import { browserAPI } from '../core/browser';
 
 browserAPI.runtime.onInstalled.addListener(() => {
   void loadSettings();

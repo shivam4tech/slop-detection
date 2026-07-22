@@ -17,9 +17,9 @@ import type { ExtensionMessage, ExtensionSettings } from '../types';
 import { loadSettings } from '../core/storage';
 import { startFeedObserver } from './observer';
 import { rescanFeed, scanFeed } from './scanner';
-import { clearScanMarkers } from './dom';
+import { clearScanMarkers } from '../adapters/linkedin/dom';
 import { debugLog, debugWarn, installGetUrlProbe } from '../utils/debug';
-import { browserAPI } from '../utils/browser';
+import { browserAPI } from '../core/browser';
 
 debugLog('Content script loaded');
 installGetUrlProbe();

@@ -6,5 +6,7 @@
  * Prefer `browser` when available for broader compatibility.
  */
 
+const _chrome = typeof chrome !== 'undefined' ? chrome : undefined;
+
 export const browserAPI: typeof chrome =
-  (globalThis as Record<string, unknown>).browser as typeof chrome ?? chrome;
+  (globalThis as Record<string, unknown>).browser as typeof chrome ?? _chrome;

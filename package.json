@@ -13,6 +13,7 @@
     "format": "prettier --write .",
     "typecheck": "tsc --noEmit",
     "package": "npm run build && cd dist && zip -r ../linkedin-ai-slop-detector-v1.0.0.zip .",
+    "smoke": "npm run smoke:dom && npm run smoke:chrome",
     "smoke:dom": "tsx scripts/smoke-dom.ts",
     "smoke:chrome": "tsx scripts/smoke-chrome.ts"
   },

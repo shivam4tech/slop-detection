@@ -11,7 +11,7 @@ import {
   findUnscannedPosts,
   getPostId,
   markScanned,
-} from './dom';
+} from '../adapters/linkedin/dom';
 import { renderBadge, renderTestBadge } from './ui';
 import { DEBUG, debugLog, debugTime } from '../utils/debug';
 

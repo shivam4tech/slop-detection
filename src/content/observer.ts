@@ -9,7 +9,7 @@
  */
 
 import { debounce } from '../utils/debounce';
-import { findFeedRoots } from './dom';
+import { findFeedRoots } from '../adapters/linkedin/dom';
 import { debugLog } from '../utils/debug';
 
 /** Debounce window for DOM mutation batches (ms). */

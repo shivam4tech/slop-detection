@@ -10,7 +10,7 @@
  * TODO(v2): Abstract behind a PlatformAdapter for Reddit/X/Bluesky.
  */
 
-import { debugLog } from '../utils/debug';
+import { debugLog } from '../../utils/debug';
 
 /** Attribute marking posts we have already scanned / badged. */
 export const SCANNED_ATTR = 'data-slop-scanned';

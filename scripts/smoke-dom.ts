@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Window } from 'happy-dom';
-import { findUnscannedPosts, extractPostText, getPostId } from '../src/content/dom';
+import { findUnscannedPosts, extractPostText, getPostId } from '../src/adapters/linkedin/dom';
 import { detect } from '../src/core/detector';
 import { allRules } from '../src/rules';
 import { renderTestBadge, renderBadge } from '../src/content/ui';
