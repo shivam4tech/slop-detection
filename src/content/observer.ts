@@ -1,14 +1,17 @@
 /**
  * Platform-independent debounced feed observer.
  *
- * Design decision: we do NOT continuously observe every mutation.
- * We watch a high-level feed root for childList changes only, debounce
- * heavily, then scan newly inserted posts. This keeps scrolling smooth.
+ * Lifecycle:
+ * 1. Attach MutationObserver to the current page's feed roots
+ * 2. On SPA navigation (pushState/popstate):
+ *    a. Find the new page's feed roots
+ *    b. Disconnect + reattach the observer to those roots
+ *    c. IMMEDIATELY scan (posts already exist per user investigation)
+ *    d. Schedule retry scans as safety net
+ * 3. The observer continues watching for future mutations (infinite scroll)
  *
- * The platform's `findFeedRoots` function is injected so this module
- * has no direct dependency on any platform adapter.
- *
- * TODO(v2): IntersectionObserver-based lazy scan for offscreen posts.
+ * The platform's `findFeedRoots` function tells the observer which DOM
+ * containers to watch on the current page.
  */
 
 import { debounce } from '../utils/debounce';
@@ -22,10 +25,27 @@ const MUTATION_DEBOUNCE_MS = 400;
  * fires before React has rendered the new page, so we schedule short retries
  * that bypass the MutationObserver's debounce.
  */
-const SPA_RETRY_MS = [500, 1500];
+const SPA_RETRY_MS = [500, 1500, 4000];
 
 /**
- * Starts a lightweight MutationObserver on feed containers.
+ * Attaches a MutationObserver to the given roots.
+ *
+ * @param observer - Observer to attach
+ * @param roots - DOM elements to watch
+ */
+function attachObserver(observer: MutationObserver, roots: Element[]): void {
+  for (const root of roots) {
+    observer.observe(root, { childList: true, subtree: true });
+  }
+}
+
+/**
+ * Starts a debounced MutationObserver on feed containers.
+ *
+ * Every time the URL changes (SPA navigation via pushState/popstate)
+ * the observer is reattached to the new page's feed roots and a scan
+ * is triggered immediately — the user has verified that posts already
+ * exist in the DOM at that point.
  *
  * @param onPossiblyNewContent - Callback when new nodes may contain posts
  * @param findFeedRoots - Platform-specific function returning DOM roots to observe
@@ -37,7 +57,7 @@ export function startFeedObserver(
 ): () => void {
   const debounced = debounce(onPossiblyNewContent, MUTATION_DEBOUNCE_MS);
 
-  const observer = new MutationObserver((mutations) => {
+  let observer = new MutationObserver((mutations) => {
     let added = 0;
     for (const mutation of mutations) {
       if (mutation.type === 'childList') {
@@ -50,40 +70,44 @@ export function startFeedObserver(
     }
   });
 
-  const roots = findFeedRoots();
-  for (const root of roots) {
-    observer.observe(root, { childList: true, subtree: true });
-  }
-  debugLog('observer attached', {
-    roots: roots.map((r) => ({
-      tag: r.tagName.toLowerCase(),
-      id: r.id || null,
-      testId: r.getAttribute('data-testid'),
-      className: (r.getAttribute('class') || '').slice(0, 60),
-    })),
-  });
+  const currentRoots = findFeedRoots();
+  debugLog('observer initial roots', { rootCount: currentRoots.length });
+  attachObserver(observer, currentRoots);
 
-  // LinkedIn is an SPA — reattach if the main shell remounts.
-  // Also trigger a scan: content may already be present in the new roots
-  // (profile activity, company posts, etc.) and the main observer only
-  // fires on *future* mutations.
-  const shellObserver = new MutationObserver(() => {
+  /**
+   * Reconnects the observer to the current page's feed roots and
+   * immediately scans. Called after every SPA navigation event.
+   */
+  const reconnect = (source: string): void => {
     const nextRoots = findFeedRoots();
-    for (const root of nextRoots) {
-      observer.observe(root, { childList: true, subtree: true });
-    }
-    debugLog('observer reattached after shell mutation', { rootCount: nextRoots.length });
-    debounced();
-  });
-  shellObserver.observe(document.body, { childList: true, subtree: false });
+    debugLog('reconnect', { source, rootCount: nextRoots.length });
 
-  // Detect SPA URL changes that may not trigger DOM mutations.
-  // LinkedIn uses pushState for all navigations (feed → profile → company).
-  // We call onPossiblyNewContent directly (not debounced) so the scan runs
-  // immediately after navigation. The debounced MutationObserver path is
-  // only for catching async-loaded content (infinite scroll).
-  // Schedule short retries after SPA navigation so content that arrives
-  // after the immediate (too-early) scan still gets caught.
+    observer.disconnect();
+    observer = new MutationObserver((mutations) => {
+      let added = 0;
+      for (const mutation of mutations) {
+        if (mutation.type === 'childList') {
+          added += mutation.addedNodes.length;
+        }
+      }
+      if (added > 0) {
+        debugLog('observer fired', { mutations: mutations.length, addedNodes: added });
+        debounced();
+      }
+    });
+    attachObserver(observer, nextRoots);
+
+    // Immediate scan — posts already exist per user investigation.
+    debugLog('immediate scan after reconnect', { source });
+    onPossiblyNewContent();
+  };
+
+  // Detect SPA URL changes. LinkedIn uses pushState for all navigations
+  // (feed → profile → company). We:
+  // 1. Reconnect the observer to the new page's feed roots
+  // 2. Scan immediately (content already exists)
+  // 3. Schedule retries as safety net
+  // 4. Continue observing for future mutations (infinite scroll)
   const navRetryTimeouts: number[] = [];
   const scheduleNavRetry = (): void => {
     for (const id of navRetryTimeouts) {
@@ -104,25 +128,24 @@ export function startFeedObserver(
   history.pushState = ((data: unknown, title: string, url?: string | null) => {
     origPushState(data, title, url);
     debugLog('pushState detected');
-    onPossiblyNewContent();
+    reconnect('pushState');
     scheduleNavRetry();
   }) as typeof history.pushState;
   history.replaceState = ((data: unknown, title: string, url?: string | null) => {
     origReplaceState(data, title, url);
     debugLog('replaceState detected');
-    onPossiblyNewContent();
+    reconnect('replaceState');
     scheduleNavRetry();
   }) as typeof history.replaceState;
   const onPopState = (): void => {
     debugLog('popstate detected');
-    onPossiblyNewContent();
+    reconnect('popstate');
     scheduleNavRetry();
   };
   window.addEventListener('popstate', onPopState);
 
   return () => {
     observer.disconnect();
-    shellObserver.disconnect();
     for (const id of navRetryTimeouts) {
       clearTimeout(id);
     }

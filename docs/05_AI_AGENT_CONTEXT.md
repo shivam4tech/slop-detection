@@ -137,3 +137,57 @@ The extension should not cause visible jank when scrolling the LinkedIn feed. Th
 | `src/utils/debug.ts` | Debug logging (off by default in production) |
 | `scripts/smoke-dom.ts` | DOM smoke test against static fixture |
 | `scripts/smoke-chrome.ts` | E2E Chrome smoke test with Puppeteer |
+
+---
+
+## Session Status — 2026-07-23
+
+### Completed This Session
+
+- **PlatformAdapter architecture** — existing interface in `src/types/adapter.ts` preserved; `src/adapters/linkedin/adapter.ts` wires DOM functions correctly.
+- **Browser abstraction** — `src/core/browser/index.ts` provides Chrome/Firefox API shim.
+- **Build pipeline (Chrome + Firefox)** — `manifest.config.ts` selects `manifests/chrome.ts` or `manifests/firefox.ts` based on `VITE_TARGET`. Patch script removed; Firefox now generates MV3 directly.
+- **Manifest issues resolved** — `scripts/patch-firefox-manifest.mjs` deleted; it was forcing MV2 (`manifest_version: 2`, `background.scripts`, `browser_action`). Both targets now produce clean MV3.
+- **False positives reduced** — `isPlausiblePostContainer()` filters out small chrome nodes and role=listitem elements that aren't posts.
+- **Home feed detection** — works correctly on initial load and infinite scroll.
+- **Person profile detection** — works **after** a manual browser refresh.
+- **Company profile detection** — works **after** a manual browser refresh.
+- **Chrome build** — `npm run build` passes lint, typecheck, and produces valid MV3 manifest.
+- **Firefox build** — `npm run build:firefox` produces valid MV3 manifest with `browser_specific_settings.gecko`.
+
+### Known Unresolved Issue — SPA Navigation Lifecycle
+
+**Problem:** After LinkedIn SPA navigation (feed → person profile, feed → company profile), posts are not automatically scored. A manual browser refresh causes `scanFeed()` to run and badges appear.
+
+**Evidence (verified manually):**
+- DOM selectors match correctly — posts match `POST_SELECTORS` on profile/company pages.
+- `data-urn` elements exist in the DOM immediately after navigation (verified via `document.querySelectorAll("[data-urn]")`).
+- Posts are present in the DOM and visible to the user.
+- Red-outline debugging confirms the correct post elements are targeted.
+- After a full page refresh, `init()` → `scanFeed()` finds and badges every post.
+
+**Investigation status (root cause not yet isolated):**
+- `scanFeed()` is not executing after SPA navigation, even though posts exist in the DOM.
+- The MutationObserver appears to not reattach to the new page's feed roots reliably, OR the pushState monkey-patch calls `scanFeed()` before React renders (finding nothing), and the observer never fires afterward because no further DOM mutations occur for the already-rendered posts.
+- The exact chain between `history.pushState()` interception, observer reattachment, and `scanFeed()` invocation has not been fully traced.
+
+**TODO for next debugging session:**
+1. Add temporary `debugLog` statements to `src/content/observer.ts` showing:
+   - Current URL before/after navigation
+   - Feed roots returned by `linkedinAdapter.findFeedRoots()`
+   - Observer attach/detach events
+   - `scanFeed()` start/finish with post counts
+   - MutationObserver callback firing (with mutation count)
+2. Navigate feed → profile, capture logs.
+3. Determine whether `scanFeed()` is called but finds zero posts (timing issue), or is never called at all (lifecycle issue).
+4. If it is never called: trace the pushState monkey-patch → `reconnect()` → `onPossiblyNewContent()` chain to find the break.
+5. If it is called but finds zero posts: check whether `findFeedRoots()` returns empty/incorrect roots on profile/company pages, or whether `findUnscannedPosts()` filters posts out (e.g., `SCANNED_ATTR` check, `isPlausiblePostContainer()`).
+6. **Do not** add more retries, timers, or setInterval to work around the issue. Fix the lifecycle at its source.
+
+**Constraints for the fix:**
+- No polling, no `setInterval`, no continuous rescanning.
+- No changes to DOM selectors (`POST_SELECTORS`, `FEED_ROOT_SELECTORS`, `TEXT_SELECTORS`).
+- No changes to the detection engine, scorer, rules, or UI.
+- Observer debounce must remain at 400ms.
+- Must work for Chrome and Firefox.
+- Must not regress home feed performance. vim
