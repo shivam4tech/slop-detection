@@ -35,8 +35,11 @@ export const POST_SELECTORS = [
   'div[data-id^="urn:li:activity"]',
   'div[data-id^="urn:li:ugcPost"]',
   'div[data-urn^="urn:li:activity"]',
+  '[data-urn^="urn:li:activity"]',
   'div[data-urn^="urn:li:ugcPost"]',
+  '[data-urn^="urn:li:ugcPost"]',
   'div[data-urn^="urn:li:aggregatedShare"]',
+  '[data-urn^="urn:li:aggregatedShare"]',
   'div[data-urn*="activity:"]',
   'div[data-urn*="ugcPost"]',
   'div.feed-shared-update-v2',
@@ -74,6 +77,8 @@ export const FEED_ROOT_SELECTORS = [
   '.scaffold-layout__main',
   '[data-view-name="profile-activity"]',
   '[data-view-name="organization-activity"]',
+  '[data-view-name*="activity"]',
+  '[data-view-name*="organization"]',
 ] as const;
 
 /**
